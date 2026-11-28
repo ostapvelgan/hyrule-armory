@@ -1,0 +1,32 @@
+[
+  {
+    "path": "UI/Tex/Icon/Mod_ArmorySelect.bntx.zs",
+    "bytes": 2161,
+    "sha256": "2a3f4e616b6c71a20f6143d4d7da8a2ec43a5419bab26f8d9d30922e20b7ab80"
+  },
+  {
+    "path": "UI/Tex/Icon/Mod_ArmoryShield.bntx.zs",
+    "bytes": 1237,
+    "sha256": "80b5256f4837a1bb2f103e473dedc060ed4d0a583a945da146af614602096769"
+  },
+  {
+    "path": "UI/Tex/Icon/Mod_ArmorySword.bntx.zs",
+    "bytes": 2215,
+    "sha256": "763ba2f1ebc2ea733f566b0259931ba3988e858396d6a4a9ce0ea4526ce56328"
+  },
+  {
+    "path": "UI/Tex/IconSh/Mod_ArmorySelect_Sh.bntx.zs",
+    "bytes": 236,
+    "sha256": "dc2f6a5374138b6191f7919d6ed024887ac57515a453277d06245479e9140756"
+  },
+  {
+    "path": "UI/Tex/IconSh/Mod_ArmoryShield_Sh.bntx.zs",
+    "bytes": 226,
+    "sha256": "40b8f2ca85b4f66bf1f334509d8e2098dc03efd7a3da541c411ca2e81f234f05"
+  },
+  {
+    "path": "UI/Tex/IconSh/Mod_ArmorySword_Sh.bntx.zs",
+    "bytes": 230,
+    "sha256": "cf65b32ff39be6e9ae35159b72797733261ee02ccef2d230593ea988e4957c93"
+  }
+]

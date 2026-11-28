@@ -1,0 +1,8 @@
+{
+  "mod": "Hyrule Armory",
+  "about": "Lichii registry mods.sword (Hyrule Armory v1.0, build key armory-release): the UI update 0x340A4AC (bl 0x4E5420, the native call first, then the Sword and Shield frames) and PlayerStatus init 0x33F6638 (bl 0xA37320, x19 = the screen: the native call first, then the two clones of the Item button).",
+  "sites": [
+    {"id": "ui-update", "kind": "call", "at": "0x340A4AC", "target": "0x4E5420", "host": "hhs_armory_ui"},
+    {"id": "heap", "kind": "call", "at": "0x33F6638", "target": "0xA37320", "host": "hhs_armory_init"}
+  ]
+}

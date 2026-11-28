@@ -1,0 +1,26 @@
+HYRULE ARMORY SYNC V1.1
+=======================
+
+Hold L / L1 to open the equipment drawer. Move either stick up or down
+to switch between swords and shields, and left or right to select
+within the row. Release L / L1 after moving to confirm. The drawer
+reopens on the last row you moved to during the current game session.
+
+Select the blank cell at the left of a row and release to unequip that
+category. The equipment stays in the pouch.
+
+v1.1: the drawer lists and equips only the swords and shields Link has
+found, as the pause menu does. v1.0 could also list ones not found yet
+(such as the Kokiri Sword or Hylian Shield) and equip them. Saves are not
+changed by this update: gear that v1.0 equipped stays equipped until you
+change it (the Hyrule Armory HUD leaves its frame empty while Link does
+not own it). The bright outline shows
+your current selection. The equipped gear uses the darker HUD frame.
+R / R1 still opens the native item drawer and keeps its sorting options.
+
+Game update v131072, title 0400486024DEC000.
+Main Build ID E0F3CCFAF50065AE4EA01EB5AEB13B1A45DA3348. Lichii build 177.
+
+Disable previous Armory Drawer builds and other mods using subsdk5.
+Install and enable Hyrule Armory Sync, then restart Lichii. The Hyrule
+Armory HUD can run alongside it in subsdk4.

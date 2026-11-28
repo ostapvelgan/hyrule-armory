@@ -1,0 +1,23 @@
+{
+  "mod": "Hyrule Armory Sync",
+  "about": "Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its 17 hooks, at the same places. Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).",
+  "sites": [
+    {"id": "equip", "kind": "entry", "function": "0xA7ACD0", "host": "hhs_sync_equip"},
+    {"id": "container", "kind": "call", "at": "0xA6E150", "target": "0xA6F730", "host": "hhs_sync_container"},
+    {"id": "sort_read", "kind": "call", "at": "0xA6E174", "target": "0x20FD90", "host": "hhs_sync_sort_read"},
+    {"id": "entry", "kind": "call", "at": "0xA6E1B8", "target": "0xA6EF20", "host": "hhs_sync_entry"},
+    {"id": "filter", "kind": "call", "at": "0xA6E1E4", "target": "0x596AF0", "host": "hhs_sync_filter"},
+    {"id": "append_blanks", "kind": "call", "at": "0xA6E254", "target": "0x3C42470", "callee": "0x851048A0", "host": "hhs_sync_append_blanks"},
+    {"id": "array1", "kind": "call", "at": "0x33C8C90", "target": "0xA6F690", "host": "hhs_sync_array"},
+    {"id": "array2", "kind": "call", "at": "0x33C8F88", "target": "0xA6F690", "host": "hhs_sync_array"},
+    {"id": "array3", "kind": "call", "at": "0x33C9EB8", "target": "0xA6F690", "host": "hhs_sync_array"},
+    {"id": "array4", "kind": "call", "at": "0x33CA16C", "target": "0xA6F690", "host": "hhs_sync_array"},
+    {"id": "open_assign", "kind": "call", "at": "0x33C8ED4", "target": "0x1211C00", "host": "hhs_sync_assign"},
+    {"id": "close_assign", "kind": "call", "at": "0x33C9AB4", "target": "0x1211C00", "host": "hhs_sync_assign"},
+    {"id": "slot_icon", "kind": "call", "at": "0x33CA28C", "target": "0xA75EF0", "host": "hhs_sync_slot_icon"},
+    {"id": "grid_update", "kind": "entry", "function": "0x33C9270", "host": "hhs_sync_grid", "replace": true},
+    {"id": "grid_position", "kind": "call", "at": "0x1503408", "target": "0x20A3E0", "host": "hhs_sync_grid_position"},
+    {"id": "sort_toggle", "kind": "call", "at": "0x32EA770", "target": "0x33ABF80", "host": "hhs_sync_sort_toggle"},
+    {"id": "sort_panes", "kind": "call", "at": "0x33F9590", "target": "0x208350", "host": "hhs_sync_sort_panes"}
+  ]
+}

@@ -1,0 +1,23 @@
+# Releases — Hyrule Armory
+
+Published on GameBanana: https://gamebanana.com/mods/740938 (the authoritative download page).
+
+| Platform | Label | Description | GameBanana file | Bytes | SHA-256 |
+|---|---|---|---|---|---|
+| Lichii | v1.1ps | For Playstation Controller (Lichii) | [`hyrule_armory_v11_playstation_.zip`](https://gamebanana.com/dl/1897986) | 12324 | `0b983dd51286bd7c055707323fe38ed32aab16aae55b539a393802f1d21086f8` |
+| Longshot (HSML) | v1.1ps,re | For Playstation Controller (Recomp) | [`hyrule_armory_v11_playstation_hsml_.zip`](https://gamebanana.com/dl/1899437) | 42273 | `587417957ebe5c4a28e137730ce88b1bac5f48cd1a6f143e31b736898698b106` |
+| Lichii | v1.1sw,li | For Switch Controller (Lichii) | [`hyrule_armory_v11_nintendo_.zip`](https://gamebanana.com/dl/1897985) | 12349 | `d97be03b433542a3a82a1f503b995324b5e1c034581f8ae25dd182e336fb854b` |
+| Longshot (HSML) | v1.1sw,re | For Switch Controller (Recomp) | [`hyrule_armory_v11_nintendo_hsml__a4297.zip`](https://gamebanana.com/dl/1899436) | 42495 | `566a87feb31523b739179d8d71ec92180b97fbf2b5d914213769fc12f2a95d4d` |
+| Lichii | v1.1xb,li | For Xbox Controller (Lichii) | [`hyrule_armory_v11_xbox_.zip`](https://gamebanana.com/dl/1897987) | 13720 | `5af11e47128d4e8d104ade3a0d5fbae2335302128be6146624667f95a3759528` |
+| Longshot (HSML) | v1.1xb,re | For Xbox Controller (Recomp) | [`hyrule_armory_v11_xbox_hsml_.zip`](https://gamebanana.com/dl/1899438) | 42729 | `1f633a81a190f475180d91a4993215d0ffe7ee83b8567b1191fa2fa6c68baf24` |
+| Lichii | v1.1,li | Required (Lichii) | [`hyrule_armory_sync_v11.zip`](https://gamebanana.com/dl/1897984) | 7137 | `a4824e66958f7212208aabd8f3a20be670208dba9e4a366fe8e4d81bf91cdcad` |
+| Longshot (HSML) | v1.1,re | Required (Recomp) | [`hyrule_armory_sync_v11_hsml__9a75a.zip`](https://gamebanana.com/dl/1899435) | 37239 | `d532f595384d66d0914fc9ef5eb5729d91f172609031da2d9ad9b5c43f6be61a` |
+
+Source correspondence and reproducibility: see `docs/SOURCE_STATUS.md`.
+
+## GitHub preservation releases
+
+Downloads: https://github.com/pixel-sage-mods/hyrule-armory/releases
+
+Tags identify the actual platform-specific package version. GameBanana variant labels remain in the release inventory.
+See `RELEASE_LICENSES.md` for the current license grant and historical notices, and `MAINTENANCE.md` for maintenance status.

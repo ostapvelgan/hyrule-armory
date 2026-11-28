@@ -1,0 +1,48 @@
+# build output and local state
+__pycache__/
+*.pyc
+out/
+out-diag/
+build/
+dist/
+test-builds/
+*.log
+port-symbols-results.json
+# game data, binaries, saves: never commit
+*.nso
+*.nsp
+*.xci
+*.nca
+*.nup
+*.bin
+*.blarc
+*.buil
+*.bntx
+*.sav
+*.exe
+*.dll
+*.elf
+*.o
+*.zip
+.hud-analysis/
+# secrets
+*.pem
+*.key
+.env
+.env.*
+
+# Local inputs and private development material
+.local-assets/
+private/
+archives/
+*.pfx
+*.p12
+*.nro
+*.nrr
+*.z64
+*.v64
+*.wad
+*.bntx.zs.local
+
+# Xbox artwork is a local input, never part of the source commit
+/hsml/src/mods/armory/variants/xbox/mods/

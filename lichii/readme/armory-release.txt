@@ -1,0 +1,13 @@
+HYRULE ARMORY V1.0
+==================
+
+Adds HUD frames for Link's equipped sword and shield next to the item
+frame. The HUD follows equipment changes in the pause menu and in
+Hyrule Armory Sync. This edition uses PlayStation button prompts.
+
+Game update v131072, title 0400486024DEC000.
+Main Build ID E0F3CCFAF50065AE4EA01EB5AEB13B1A45DA3348. Lichii build 177.
+
+Disable previous Hyrule Armory HUD builds and other mods using subsdk4.
+Install and enable Hyrule Armory, then restart Lichii. Install Hyrule
+Armory Sync alongside it for the L1 equipment drawer.
