@@ -29,4 +29,4 @@ static const HhsRtHook hooks[] = {
     {0x80a57320ULL, HHS_RT_CALLEE, (void *)det_80a57320, &orig_80a57320, "heap"},
 };
 static const char *const host_symbols[] = {NULL};
-const HhsRtMod hhs_rt_mod = {"Hyrule Armory", "1.1", "Nintendo", hooks, 2, host_symbols, NULL};
+const HhsRtMod hhs_rt_mod = {"Hyrule Armory", "1.2", "Nintendo", hooks, 2, host_symbols, NULL};

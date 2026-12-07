@@ -13,6 +13,8 @@ Published on GameBanana: https://gamebanana.com/mods/740938 (the authoritative d
 | Lichii | v1.1,li | Required (Lichii) | [`hyrule_armory_sync_v11.zip`](https://gamebanana.com/dl/1897984) | 7137 | `a4824e66958f7212208aabd8f3a20be670208dba9e4a366fe8e4d81bf91cdcad` |
 | Longshot (HSML) | v1.1,re | Required (Recomp) | [`hyrule_armory_sync_v11_hsml__9a75a.zip`](https://gamebanana.com/dl/1899435) | 37239 | `d532f595384d66d0914fc9ef5eb5729d91f172609031da2d9ad9b5c43f6be61a` |
 
+Version 1.2 (not yet published): Hyrule Armory and Hyrule Armory Sync add a native Linux `.so` beside the Windows DLL in each HSML package, built and packaged by CI (`.github/workflows/build.yml`); the table above lists the files once they are on GameBanana.
+
 Source correspondence and reproducibility: see `docs/SOURCE_STATUS.md`.
 
 ## GitHub preservation releases

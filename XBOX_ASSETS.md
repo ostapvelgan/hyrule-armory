@@ -65,6 +65,8 @@ powershell -ExecutionPolicy Bypass -File hsml/runtime/build.ps1 -Only armory -On
 powershell -ExecutionPolicy Bypass -File hsml/runtime/tools/make-package.ps1 -Template armory -OnlyVariant xbox -XboxAssetsRoot .local-assets/xbox/romfs -OutRoot build/hsml -OutDir build/local
 ```
 
+The local HSML path also packs the Xbox `.so` beside the DLL when `build.ps1` has built it.
+
 Missing textures produce an explicit error. `--verify-original` on the Lichii helper additionally checks the historical
 hashes; omit it for replacement artwork. Both commands produce a **local rebuild**, not a newly approved official release.
 The legacy `lichii/tools/make_armory_xbox_v11.py` remains for exact historical reproduction from v1.0 input ZIPs,
