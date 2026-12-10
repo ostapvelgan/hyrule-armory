@@ -109,7 +109,7 @@ PACKAGES = [
               "or shield is equipped (an Unequip cell takes it off). R opens the Item Quick Select as before.",
      "options": "HOS_HHS_SYNC=0      turns the equipment drawer off (L and R open the Item Quick Select, as in the game).",
      "log": "[armory-sync] (and [armory-drawer], [equip-probe])",
-     "about": "Longshot port of the Lichii mod: its 17 hooks at the same places, the same two rows, navigation, equipping\n"
+     "about": "Longshot port of the Lichii mod: its hooks at the same places (14 in 1.3: Y's sort write hook is gone, two hooks make Y do nothing in the drawer), the same two rows, navigation, equipping\n"
               "and Unequip cells, through the game's own quick select and equip routine. v1.1: only swords and shields"
               " Link owns are listed and equipped (v1.0 could list and equip ones not yet found)."},
 ]

@@ -13,7 +13,7 @@ compatibility, regular pull-request review, or ongoing support for upstream upda
 
 > **Released.** Downloads: https://gamebanana.com/mods/740938 · Source · License: MIT + GPL-3.0-or-later parts (see `NOTICE.md`).
 
-**Hyrule Armory** shows Link's equipped sword and shield in HUD frames beside the Item button (Nintendo, PlayStation or Xbox button art). **Hyrule Armory Sync** adds the hold-L equipment drawer (swords row, shields row). Two components in one repository; the GameBanana page lists Sync as *required* with Armory.
+**Hyrule Armory** shows Link's equipped sword and shield in HUD frames beside the Item button (Nintendo, PlayStation or Xbox button art). **Hyrule Armory Sync** adds the hold-L equipment drawer (swords row, shields row; each row starts with an Unequip tile, the gear follows the Equipment screen's order, and the drawer opens on the row you last moved to, on the worn item in it). Release without moving changes nothing; Y does nothing in it (no sound, no redraw, the cursor stays; the R item drawer sorts with Y as in the game). Known limits are in `KNOWN_ISSUES.md`. Two components in one repository; the GameBanana page lists Sync as *required* with Armory.
 
 ## Platforms
 | Platform | Implementation | Release status |
@@ -21,7 +21,7 @@ compatibility, regular pull-request review, or ongoing support for upstream upda
 | Lichii (Switch 2 emulator, build 177) | AArch64 `subsdk` module + IPS32 patch (`lichii/`) | existing release; reduced maintenance |
 | Longshot (PC recompilation) via the HSML loader | Windows DLL loaded by HSML (`hsml/`) | existing release; reduced maintenance |
 | Hookshot | same HSML DLL (played during development) | no |
-| Triforce (Linux) via HSML's native Linux loader | native `.so` loaded by HSML (`hsml/`, built by CI; see `BUILDING.md`) | version 1.2, not yet published |
+| Triforce (Linux) via HSML's native Linux loader | native `.so` loaded by HSML (`hsml/`, built by CI; see `BUILDING.md`) | version 1.3, not yet published |
 | ReLink, other ports | community ports welcome — see `docs/PORTING.md` | no |
 
 ## Repository layout

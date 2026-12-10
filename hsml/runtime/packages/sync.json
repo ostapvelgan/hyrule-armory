@@ -1,6 +1,6 @@
 {
     "build":  "sync",
-    "display_version":  "1.2",
+    "display_version":  "1.3",
     "license_statement":  [
                               "Hyrule Armory Sync (HSML edition) - Hyrule HUD Suite by PixelSage. Copyright (c) 2026 PixelSage.",
                               "",
@@ -20,11 +20,11 @@
                     "schema":  "hhs-package/1",
                     "id":  "pixelsage.hyrule-armory-sync",
                     "name":  "Hyrule Armory Sync",
-                    "version":  "1.2.0",
+                    "version":  "1.3.0",
                     "authors":  [
                                     "PixelSage"
                                 ],
-                    "description":  "Hold L (L1 / LB) for the Equipment Quick Select: owned Swords and Shields usable at Link\u0027s age, with Unequip. R opens the game\u0027s own Item Quick Select as before. HSML edition: no game rebuild.",
+                    "description":  "Hold L (L1 / LB) for the Equipment Quick Select: owned Swords and Shields usable at Link\u0027s age in the Equipment screen\u0027s order, with Unequip; it opens on the row you last moved to, on the worn item in it; Y does nothing in it. R opens the game\u0027s own Item Quick Select as before. HSML edition: no game rebuild.",
                     "license":  {
                                     "spdx":  "CC-BY-NC-ND-4.0",
                                     "files":  [
@@ -92,8 +92,8 @@
                                                                               "platform":  "triforce",
                                                                               "version":  "v0.9.3.1",
                                                                               "level":  "gameplay",
-                                                                              "date":  "2026-12-07",
-                                                                              "note":  "User play test of the Linux .so on Triforce v0.9.3.1 built from source, with HSML 2.1.3\u0027s native Linux loader: hold L opened the equipment drawer with the owned swords and shields; moving to a sword, a shield or an Unequip tile and releasing equipped or unequipped it; Hyrule Masquerade\u0027s Linux .so chained its hooks in front of Sync\u0027s and both drawers worked; together with Hyrule Armory\u0027s, HUD of Time\u0027s and the rupee counter\u0027s Linux .so."
+                                                                              "date":  "2026-12-10",
+                                                                              "note":  "User play test of version 1.3\u0027s Linux .so on Triforce v0.9.3.1 built from source, with HSML 2.1.3\u0027s native Linux loader, as adult Link (with the Mirror Shield) and as young Link: hold L opened the equipment drawer with Unequip first and the owned swords and shields in the Equipment screen\u0027s order, on the last row\u0027s worn item; moving to a sword, a shield or an Unequip tile and releasing equipped or unequipped it; a release without a move, and a quick tap, changed nothing; the Unequip tiles read the game\u0027s \"Unequip\" with no icon; Y did nothing (no sound, no redraw) and the R item drawer still sorted with Y; the \"Select\" prompt showed the right stick, with the left stick back in the R item drawer; no scroll bar showed; the right stick moved the cursor like the left stick; the worn marker followed an unequip; the R item drawer and Hyrule Masquerade\u0027s mask drawer were unchanged; together with Hyrule Armory\u0027s Linux .so."
                                                                           }
                                                                       ]
                                                      }

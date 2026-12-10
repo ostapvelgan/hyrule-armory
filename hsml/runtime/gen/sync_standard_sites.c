@@ -2,6 +2,8 @@
 #include "hhs_rt.h"
 
 int hhs_sync_grid(Ctx *c);
+int hhs_sync_sort_method(Ctx *c);
+int hhs_sync_sort_node(Ctx *c);
 void hhs_sync_append_blanks(Ctx *c);
 void hhs_sync_array(Ctx *c);
 void hhs_sync_assign(Ctx *c);
@@ -13,7 +15,6 @@ void hhs_sync_grid_position(Ctx *c);
 void hhs_sync_slot_icon(Ctx *c);
 void hhs_sync_sort_panes(Ctx *c);
 void hhs_sync_sort_read(Ctx *c);
-void hhs_sync_sort_toggle(Ctx *c);
 
 static A64Fn orig_80228350;
 static uint64_t det_80228350(Ctx *c) {   /* sort_panes */
@@ -97,18 +98,22 @@ static uint64_t det_81231c00(Ctx *c) {   /* open_assign, close_assign */
     orig_81231c00(c);
     return c->x[0];
 }
-static A64Fn orig_833cbf80;
-static uint64_t det_833cbf80(Ctx *c) {   /* sort_toggle */
-    if (hhs_rt_active) {
-        if (c->x[30] == 0x8330a774ULL) { HHS_RT_DIAG_SITE(c, "sort_toggle"); hhs_sync_sort_toggle(c); return c->x[0]; }
-    }
-    orig_833cbf80(c);
+static A64Fn orig_8330a730;
+static uint64_t det_8330a730(Ctx *c) {   /* sort_node */
+    if (hhs_rt_active && hhs_sync_sort_node(c)) return c->x[0];
+    orig_8330a730(c);
     return c->x[0];
 }
 static A64Fn orig_833e9270;
 static uint64_t det_833e9270(Ctx *c) {   /* grid_update */
     if (hhs_rt_active && hhs_sync_grid(c)) return c->x[0];
     orig_833e9270(c);
+    return c->x[0];
+}
+static A64Fn orig_83419420;
+static uint64_t det_83419420(Ctx *c) {   /* sort_method */
+    if (hhs_rt_active && hhs_sync_sort_method(c)) return c->x[0];
+    orig_83419420(c);
     return c->x[0];
 }
 static A64Fn orig_851048a0;
@@ -129,7 +134,6 @@ void f_80a8f690(Ctx *c) { a64_lookup(0x80a8f690ULL)(c); }
 void f_80a8f730(Ctx *c) { a64_lookup(0x80a8f730ULL)(c); }
 void f_80a95ef0(Ctx *c) { a64_lookup(0x80a95ef0ULL)(c); }
 void f_81231c00(Ctx *c) { a64_lookup(0x81231c00ULL)(c); }
-void f_833cbf80(Ctx *c) { a64_lookup(0x833cbf80ULL)(c); }
 void f_851048a0(Ctx *c) { a64_lookup(0x851048a0ULL)(c); }
 
 static const HhsRtHook hooks[] = {
@@ -143,9 +147,10 @@ static const HhsRtHook hooks[] = {
     {0x80a95ef0ULL, HHS_RT_CALLEE, (void *)det_80a95ef0, &orig_80a95ef0, "slot_icon"},
     {0x80a9acd0ULL, HHS_RT_ENTRY, (void *)det_80a9acd0, &orig_80a9acd0, "equip"},
     {0x81231c00ULL, HHS_RT_CALLEE, (void *)det_81231c00, &orig_81231c00, "open_assign, close_assign"},
-    {0x833cbf80ULL, HHS_RT_CALLEE, (void *)det_833cbf80, &orig_833cbf80, "sort_toggle"},
+    {0x8330a730ULL, HHS_RT_ENTRY_REPLACE, (void *)det_8330a730, &orig_8330a730, "sort_node"},
     {0x833e9270ULL, HHS_RT_ENTRY_REPLACE, (void *)det_833e9270, &orig_833e9270, "grid_update"},
+    {0x83419420ULL, HHS_RT_ENTRY_REPLACE, (void *)det_83419420, &orig_83419420, "sort_method"},
     {0x851048a0ULL, HHS_RT_CALLEE, (void *)det_851048a0, &orig_851048a0, "append_blanks"},
 };
 static const char *const host_symbols[] = {NULL};
-const HhsRtMod hhs_rt_mod = {"Hyrule Armory Sync", "1.2", "Standard", hooks, 13, host_symbols, NULL};
+const HhsRtMod hhs_rt_mod = {"Hyrule Armory Sync", "1.3", "Standard", hooks, 14, host_symbols, NULL};

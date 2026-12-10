@@ -87,7 +87,7 @@ Kinds: `call` = the call instruction at `at` (to `target`) is redirected to the 
 
 ### `armory-sync.json` — Hyrule Armory Sync
 
-> Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its 17 hooks, at the same places. Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).
+> Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 14 hooks at 18 sites. Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).
 
 | id | kind | at | target | host function |
 |---|---|---|---|---|
@@ -106,5 +106,6 @@ Kinds: `call` = the call instruction at `at` (to `target`) is redirected to the 
 | slot_icon | call | 0x33CA28C | 0xA75EF0 | `hhs_sync_slot_icon` |
 | grid_update | entry |  |  | `hhs_sync_grid` |
 | grid_position | call | 0x1503408 | 0x20A3E0 | `hhs_sync_grid_position` |
-| sort_toggle | call | 0x32EA770 | 0x33ABF80 | `hhs_sync_sort_toggle` |
 | sort_panes | call | 0x33F9590 | 0x208350 | `hhs_sync_sort_panes` |
+| sort_method | entry |  |  | `hhs_sync_sort_method` |
+| sort_node | entry |  |  | `hhs_sync_sort_node` |

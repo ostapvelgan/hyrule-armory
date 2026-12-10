@@ -1,6 +1,6 @@
 {
   "mod": "Hyrule Armory Sync",
-  "about": "Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its 17 hooks, at the same places. Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).",
+  "about": "Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 14 hooks at 18 sites. Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).",
   "sites": [
     {"id": "equip", "kind": "entry", "function": "0xA7ACD0", "host": "hhs_sync_equip"},
     {"id": "container", "kind": "call", "at": "0xA6E150", "target": "0xA6F730", "host": "hhs_sync_container"},
@@ -17,7 +17,8 @@
     {"id": "slot_icon", "kind": "call", "at": "0x33CA28C", "target": "0xA75EF0", "host": "hhs_sync_slot_icon"},
     {"id": "grid_update", "kind": "entry", "function": "0x33C9270", "host": "hhs_sync_grid", "replace": true},
     {"id": "grid_position", "kind": "call", "at": "0x1503408", "target": "0x20A3E0", "host": "hhs_sync_grid_position"},
-    {"id": "sort_toggle", "kind": "call", "at": "0x32EA770", "target": "0x33ABF80", "host": "hhs_sync_sort_toggle"},
-    {"id": "sort_panes", "kind": "call", "at": "0x33F9590", "target": "0x208350", "host": "hhs_sync_sort_panes"}
+    {"id": "sort_panes", "kind": "call", "at": "0x33F9590", "target": "0x208350", "host": "hhs_sync_sort_panes"},
+    {"id": "sort_method", "kind": "entry", "function": "0x33F9420", "host": "hhs_sync_sort_method", "replace": true},
+    {"id": "sort_node", "kind": "entry", "function": "0x32EA730", "host": "hhs_sync_sort_node", "replace": true}
   ]
 }

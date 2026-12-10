@@ -1,6 +1,6 @@
 {
     "build":  "armory",
-    "display_version":  "1.2",
+    "display_version":  "1.3",
     "license_statement":  [
                               "Hyrule Armory (HSML edition) - Hyrule HUD Suite by PixelSage. Copyright (c) 2026 PixelSage.",
                               "",
@@ -20,7 +20,7 @@
                     "schema":  "hhs-package/1",
                     "id":  "pixelsage.hyrule-armory",
                     "name":  "Hyrule Armory",
-                    "version":  "1.2.0",
+                    "version":  "1.3.0",
                     "authors":  [
                                     "PixelSage"
                                 ],
@@ -95,8 +95,8 @@
                                                                               "platform":  "triforce",
                                                                               "version":  "v0.9.3.1",
                                                                               "level":  "gameplay",
-                                                                              "date":  "2026-12-07",
-                                                                              "note":  "User play test of the Linux .so on Triforce v0.9.3.1 built from source, with HSML 2.1.3\u0027s native Linux loader: the HUD frames showed the equipped sword and shield (owned gear only) and followed changes made in the pause menu and through Hyrule Armory Sync; stacked with HUD of Time\u0027s, the rupee counter\u0027s and Hyrule Masquerade\u0027s Linux .so."
+                                                                              "date":  "2026-12-08",
+                                                                              "note":  "User play test of version 1.3\u0027s Linux .so on Triforce v0.9.3.1 built from source, with HSML 2.1.3\u0027s native Linux loader, as adult and as young Link: the HUD frames showed the equipped sword and shield (owned gear only) and followed changes made in the pause menu and through Hyrule Armory Sync 1.3; stacked with HUD of Time\u0027s, the rupee counter\u0027s and Hyrule Masquerade\u0027s Linux .so."
                                                                           }
                                                                       ]
                                                      },

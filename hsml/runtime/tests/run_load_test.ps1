@@ -10,7 +10,7 @@ $bad = 0
 # mod id, so name, hook count in the committed site table, variants
 $cases = @(
     @{ id = 'armory'; so = 'HyruleArmory.so'; hooks = 2; variants = @('nintendo', 'playstation', 'xbox'); define = @() },
-    @{ id = 'sync'; so = 'HyruleArmorySync.so'; hooks = 13; variants = @('standard'); define = @('-DLOAD_MOD_SYNC') }
+    @{ id = 'sync'; so = 'HyruleArmorySync.so'; hooks = 14; variants = @('standard'); define = @('-DLOAD_MOD_SYNC') }
 )
 function Run([string]$exe, [string[]]$a) {
     $lines = & $exe @a 2>&1
@@ -45,6 +45,11 @@ try {
     & gcc @flags -fPIC -shared -fvisibility=hidden -DCALLSITE_MOD (Join-Path $rt 'tests/load_test.c') (Join-Path $rt 'hhs_rt.c') -o $cs
     if ($LASTEXITCODE) { throw "call-site stand-in build failed" }
     Run $exe @('--callsite', $cs)
+    # Sync's pure drawer rules (host logic test, no mod .so needed)
+    $logic = Join-Path $work 'sync_logic_test'
+    & gcc '-O1' '-std=gnu11' '-Wall' '-Werror' '-I' (Join-Path $rt '../src/mods/armory-sync/longshot/host') (Join-Path $rt 'tests/sync_logic_test.c') -o $logic -lm
+    if ($LASTEXITCODE) { throw "sync logic test build failed" }
+    Run $logic @()
 } finally {
     if ((Test-Path -LiteralPath $work) -and $work.Contains('hhs-load-test-')) { Remove-Item -LiteralPath $work -Recurse -Force }
 }

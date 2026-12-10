@@ -23,6 +23,7 @@ and copy their `Hyrule Armory Sync` and `Hyrule Armory` folders into the game's 
 `mods/Hyrule Armory Sync/hsml/HyruleArmorySync.so`). Armory needs Sync. Each ZIP also holds the Windows DLL; the loader picks the `.so`.
 4. Start the game the way HSML's Linux steps say: `sh hsml/hsml-start.sh` (HSML is injected by `LD_PRELOAD` through that script;
 the game does not load it by itself). `hsml.log` in the game folder lists both mods as loaded.
+In the hold-L drawer the right stick moves the cursor as the left stick does; with Triforce's "Invert camera Y" on, its up and down are swapped there (use the game's own "Invert Vertical Camera" instead).
 Until it's fixed in HSML (a fix is pending there), the suite's HUD stacking does not work between a `.so` mod and a suite mod still loaded as a DLL: install the suite's
 mods as `.so` builds together where they exist.
 
