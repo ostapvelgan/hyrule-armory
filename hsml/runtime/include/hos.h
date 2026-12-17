@@ -82,7 +82,7 @@ static inline void *hos_guest_range(uint64_t a, uint64_t n) {
 /* the port's functions, through hhs_rt.c */
 A64Fn a64_lookup(uint64_t addr);   /* a lifted function by guest address (a function this mod hooks: its original) */
 uint64_t hos_sys_alloc(uint64_t size, uint64_t align);
-void hos_log(const char *fmt, ...);
+void hos_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 int64_t hos_now_ns(void);
 void hhs_rt_mark_written(const void *p, size_t n);   /* hos_mark_written, and the page marks the lifted stores set */
 #define HOS_WRITTEN(p, n) hhs_rt_mark_written((p), (n))

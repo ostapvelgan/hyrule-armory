@@ -121,7 +121,7 @@ static int armory_on(void) {
             g.glyph_shield = hhs_guest_copy("Mod_ArmoryShield");
             for (int i = 0; i < 5; i++) g.sword_actor[i] = hhs_guest_copy(sword_actors[i]);
             for (int i = 0; i < 3; i++) g.shield_actor[i] = hhs_guest_copy(shield_actors[i]);
-            hos_log("[armory] v1.1 ready (Longshot port, %s edition; owned gear only; HOS_HHS_ARMORY)", HHS_ARMORY_EDITION);
+            hos_log("[armory] v1.3 ready (Longshot port, %s edition; owned gear only; HOS_HHS_ARMORY)", HHS_ARMORY_EDITION);
         } else {
             hos_log("[armory] off (HOS_HHS_ARMORY=0)");
         }
