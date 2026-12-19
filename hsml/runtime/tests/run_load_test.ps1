@@ -10,7 +10,7 @@ $bad = 0
 # mod id, so name, hook count in the committed site table, variants
 $cases = @(
     @{ id = 'armory'; so = 'HyruleArmory.so'; hooks = 2; variants = @('nintendo', 'playstation', 'xbox'); define = @() },
-    @{ id = 'sync'; so = 'HyruleArmorySync.so'; hooks = 15; variants = @('standard'); define = @('-DLOAD_MOD_SYNC') }
+    @{ id = 'sync'; so = 'HyruleArmorySync.so'; hooks = 18; variants = @('standard'); define = @('-DLOAD_MOD_SYNC') }
 )
 function Run([string]$exe, [string[]]$a) {
     $lines = & $exe @a 2>&1
@@ -50,6 +50,11 @@ try {
     & gcc '-O1' '-std=gnu11' '-Wall' '-Werror' '-I' (Join-Path $rt '../src/mods/armory-sync/longshot/host') (Join-Path $rt 'tests/sync_logic_test.c') -o $logic -lm
     if ($LASTEXITCODE) { throw "sync logic test build failed" }
     Run $logic @()
+    # Armory's pure top-right rules (host logic test)
+    $alogic = Join-Path $work 'armory_logic_test'
+    & gcc '-O1' '-std=gnu11' '-Wall' '-Werror' '-I' (Join-Path $rt '../src/mods/armory/longshot/host') (Join-Path $rt 'tests/armory_logic_test.c') -o $alogic -lm
+    if ($LASTEXITCODE) { throw "armory logic test build failed" }
+    Run $alogic @()
 } finally {
     if ((Test-Path -LiteralPath $work) -and $work.Contains('hhs-load-test-')) { Remove-Item -LiteralPath $work -Recurse -Force }
 }

@@ -1,7 +1,8 @@
 {
   "mod": "Hyrule Armory Sync",
-  "about": "Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 15 hooks at 20 sites (tile_setup and tile_close share the State setter 0x33BCE60). Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).",
+  "about": "Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 18 hooks at 24 sites (1.4 adds the pad_update input hook that hides A in the L drawer, and open_check, which opens the drawer for a single listed tile) (tile_setup and tile_close share the State setter 0x33BCE60). Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).",
   "sites": [
+    {"id": "open_check", "kind": "entry", "function": "0x32FEFA0", "host": "hhs_sync_open_check", "replace": true},
     {"id": "equip", "kind": "entry", "function": "0xA7ACD0", "host": "hhs_sync_equip"},
     {"id": "container", "kind": "call", "at": "0xA6E150", "target": "0xA6F730", "host": "hhs_sync_container"},
     {"id": "sort_read", "kind": "call", "at": "0xA6E174", "target": "0x20FD90", "host": "hhs_sync_sort_read"},
@@ -17,10 +18,13 @@
     {"id": "slot_icon", "kind": "call", "at": "0x33CA28C", "target": "0xA75EF0", "host": "hhs_sync_slot_icon"},
     {"id": "tile_setup", "kind": "call", "at": "0x33CA504", "target": "0x33BCE60", "host": "hhs_sync_tile_setup"},
     {"id": "tile_close", "kind": "call", "at": "0x33C9AD4", "target": "0x33BCE60", "host": "hhs_sync_tile_close"},
+    {"id": "close_state", "kind": "call", "at": "0x33C9B9C", "target": "0x33BCE60", "host": "hhs_sync_close_state"},
+    {"id": "close_play", "kind": "call", "at": "0x33C9BA4", "target": "0x33BCF90", "host": "hhs_sync_close_play"},
     {"id": "grid_update", "kind": "entry", "function": "0x33C9270", "host": "hhs_sync_grid", "replace": true},
     {"id": "grid_position", "kind": "call", "at": "0x1503408", "target": "0x20A3E0", "host": "hhs_sync_grid_position"},
     {"id": "sort_panes", "kind": "call", "at": "0x33F9590", "target": "0x208350", "host": "hhs_sync_sort_panes"},
     {"id": "sort_method", "kind": "entry", "function": "0x33F9420", "host": "hhs_sync_sort_method", "replace": true},
-    {"id": "sort_node", "kind": "entry", "function": "0x32EA730", "host": "hhs_sync_sort_node", "replace": true}
+    {"id": "sort_node", "kind": "entry", "function": "0x32EA730", "host": "hhs_sync_sort_node", "replace": true},
+    {"id": "pad_update", "kind": "call", "at": "0x36A1D4", "target": "0x36A220", "host": "hhs_sync_input"}
   ]
 }

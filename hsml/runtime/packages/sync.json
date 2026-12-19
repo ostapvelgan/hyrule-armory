@@ -1,6 +1,6 @@
 {
     "build":  "sync",
-    "display_version":  "1.3",
+    "display_version":  "1.4",
     "license_statement":  [
                               "Hyrule Armory Sync (HSML edition) - Hyrule HUD Suite by PixelSage. Copyright (c) 2026 PixelSage.",
                               "",
@@ -20,11 +20,11 @@
                     "schema":  "hhs-package/1",
                     "id":  "pixelsage.hyrule-armory-sync",
                     "name":  "Hyrule Armory Sync",
-                    "version":  "1.3.0",
+                    "version":  "1.4.0",
                     "authors":  [
                                     "PixelSage"
                                 ],
-                    "description":  "Hold L (L1 / LB) for the Equipment Quick Select: owned Swords and Shields usable at Link\u0027s age in the Equipment screen\u0027s order, with Unequip; it opens on the row you last moved to, on the worn item in it; Y does nothing in it. R opens the game\u0027s own Item Quick Select as before. HSML edition: no game rebuild.",
+                    "description":  "Hold L (L1 / LB) for the Equipment Quick Select: owned Swords and Shields usable at Link\u0027s age in the Equipment screen\u0027s order, at the 3D models\u0027 proportions, and (as adult Link) a third row of the adult tunics you own; rows with nothing owned are not shown. The D-pad and the sticks move the cursor, and holding repeats. A puts the tile under the cursor on, or takes a worn sword or shield off, at once, with the item\u0027s own Equipment-screen sound (the prompt reads Equip or Unequip); releasing L without A puts the tile on, and after A only closes. It opens on the last item you put on; Y does nothing in it. R opens the game\u0027s own Item Quick Select as before. HSML edition: no game rebuild.",
                     "license":  {
                                     "spdx":  "CC-BY-NC-ND-4.0",
                                     "files":  [
@@ -101,6 +101,20 @@
                                                                               "level":  "gameplay",
                                                                               "date":  "2026-12-17",
                                                                               "note":  "User play test of version 1.3\u0027s Linux .so with the light brown worn tile, on Triforce v1.0 built from source, with HSML 2.1.5\u0027s native Linux loader and Hyrule Masquerade\u0027s Quick Toggle + Amiibo .so: each row of the equipment drawer showed one light brown tile from the first frame (the worn sword or shield, or Unequip when none is worn), no dark worn marker; moving the cursor changed no tile\u0027s look; on close the released tile and the other row\u0027s worn tile kept the light brown; equipping and unequipping were shown at the next open; the R item drawer and the mask drawer were unchanged."
+                                                                          },
+                                                                          {
+                                                                              "platform":  "triforce",
+                                                                              "version":  "v1.0",
+                                                                              "level":  "gameplay",
+                                                                              "date":  "2026-12-17",
+                                                                              "note":  "User play test of version 1.4\u0027s Linux .so on Triforce v1.0 built from source, with HSML 2.1.5\u0027s native Linux loader and Hyrule Masquerade\u0027s Quick Toggle + Amiibo .so: as adult Link the equipment drawer showed a third row with the owned tunics (Kokiri, Goron, Zora; no Unequip tile), all three rows whole inside the drawer and clear of the caption; the worn tunic was light brown with the worn sword and shield (or Unequip); up and down moved between the rows without wrapping, keeping the column; the caption named the tunic; releasing on a tunic equipped it (Link, the HUD and the Equipment screen followed) and releasing on the worn tunic changed nothing; the drawer reopened on the tunic row; the R item drawer and the mask drawer opened at their normal size right after; as young Link the drawer was 1.3\u0027s two rows. The gear showed at the same sizes and turn as the HUD (the Biggoron Sword along its tile\u0027s diagonal, nothing clipped), the tunics centred and steady over repeated opens, no amiibo mark on any tile; closing without a change played the plain close sound and a real change (Unequip of worn gear included) the change sound."
+                                                                          },
+                                                                          {
+                                                                              "platform":  "triforce",
+                                                                              "version":  "v1.0",
+                                                                              "level":  "gameplay",
+                                                                              "date":  "2026-12-19",
+                                                                              "note":  "User play test of version 1.4\u0027s Linux .so (the A press changes) on Triforce v1.0 built from source, on File 3 as adult and as young Link, with HSML 2.1.5\u0027s native Linux loader and Hyrule Masquerade\u0027s, HUD of Time\u0027s and the rupee counter\u0027s Linux .so and a separate boots-drawer mod, on the builds up to 48b726e (the last commit only changes edge cases nobody plays and was not played): the D-pad moved the cursor in the L drawer and holding it repeated; the shields were centred under the swords; A put the tile under the cursor on or took it off at once, with the item\u0027s own Equipment-menu sound and the tile\u0027s choose animation, and the A prompt read Equip or Unequip; there are no Unequip tiles; the drawer always closed with the single close sound (B, a plain release, after A), a plain release that changed gear also played the item\u0027s sound, and a close that put nothing on showed no choose animation and no light brown flash; the top-right sword and shield slots bounced after the close when they changed (after A too), not when the same item ended up worn; the drawer opened on the last item put on (per age), else the sword row (adult) or the shield row (child); a child with only a sword or only a shield opened the drawer; absent rows took no space, the rows were equally spaced, the Biggoron Sword was not clipped, and the caption stayed at the three-row place with three rows and at the R drawer\u0027s place with fewer; A still worked in the pause menu\u0027s Equipment and Items screens; the mask and boots drawers were unaffected."
                                                                           }
                                                                       ]
                                                      }

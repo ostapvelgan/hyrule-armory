@@ -2,16 +2,20 @@
 #include "hhs_rt.h"
 
 int hhs_sync_grid(Ctx *c);
+int hhs_sync_open_check(Ctx *c);
 int hhs_sync_sort_method(Ctx *c);
 int hhs_sync_sort_node(Ctx *c);
 void hhs_sync_append_blanks(Ctx *c);
 void hhs_sync_array(Ctx *c);
 void hhs_sync_assign(Ctx *c);
+void hhs_sync_close_play(Ctx *c);
+void hhs_sync_close_state(Ctx *c);
 void hhs_sync_container(Ctx *c);
 void hhs_sync_entry(Ctx *c);
 void hhs_sync_equip(Ctx *c);
 void hhs_sync_filter(Ctx *c);
 void hhs_sync_grid_position(Ctx *c);
+void hhs_sync_input(Ctx *c);
 void hhs_sync_slot_icon(Ctx *c);
 void hhs_sync_sort_panes(Ctx *c);
 void hhs_sync_sort_read(Ctx *c);
@@ -40,6 +44,14 @@ static uint64_t det_8022fd90(Ctx *c) {   /* sort_read */
         if (c->x[30] == 0x80a8e178ULL) { HHS_RT_DIAG_SITE(c, "sort_read"); hhs_sync_sort_read(c); return c->x[0]; }
     }
     orig_8022fd90(c);
+    return c->x[0];
+}
+static A64Fn orig_8038a220;
+static uint64_t det_8038a220(Ctx *c) {   /* pad_update */
+    if (hhs_rt_active) {
+        if (c->x[30] == 0x8038a1d8ULL) { HHS_RT_DIAG_SITE(c, "pad_update"); hhs_sync_input(c); return c->x[0]; }
+    }
+    orig_8038a220(c);
     return c->x[0];
 }
 static A64Fn orig_805b6af0;
@@ -106,13 +118,28 @@ static uint64_t det_8330a730(Ctx *c) {   /* sort_node */
     orig_8330a730(c);
     return c->x[0];
 }
+static A64Fn orig_8331efa0;
+static uint64_t det_8331efa0(Ctx *c) {   /* open_check */
+    if (hhs_rt_active && hhs_sync_open_check(c)) return c->x[0];
+    orig_8331efa0(c);
+    return c->x[0];
+}
 static A64Fn orig_833dce60;
-static uint64_t det_833dce60(Ctx *c) {   /* tile_setup, tile_close */
+static uint64_t det_833dce60(Ctx *c) {   /* tile_setup, tile_close, close_state */
     if (hhs_rt_active) {
         if (c->x[30] == 0x833ea508ULL) { HHS_RT_DIAG_SITE(c, "tile_setup"); hhs_sync_tile_setup(c); return c->x[0]; }
         if (c->x[30] == 0x833e9ad8ULL) { HHS_RT_DIAG_SITE(c, "tile_close"); hhs_sync_tile_close(c); return c->x[0]; }
+        if (c->x[30] == 0x833e9ba0ULL) { HHS_RT_DIAG_SITE(c, "close_state"); hhs_sync_close_state(c); return c->x[0]; }
     }
     orig_833dce60(c);
+    return c->x[0];
+}
+static A64Fn orig_833dcf90;
+static uint64_t det_833dcf90(Ctx *c) {   /* close_play */
+    if (hhs_rt_active) {
+        if (c->x[30] == 0x833e9ba8ULL) { HHS_RT_DIAG_SITE(c, "close_play"); hhs_sync_close_play(c); return c->x[0]; }
+    }
+    orig_833dcf90(c);
     return c->x[0];
 }
 static A64Fn orig_833e9270;
@@ -139,6 +166,7 @@ static uint64_t det_851048a0(Ctx *c) {   /* append_blanks */
 void f_80228350(Ctx *c) { a64_lookup(0x80228350ULL)(c); }
 void f_8022a3e0(Ctx *c) { a64_lookup(0x8022a3e0ULL)(c); }
 void f_8022fd90(Ctx *c) { a64_lookup(0x8022fd90ULL)(c); }
+void f_8038a220(Ctx *c) { a64_lookup(0x8038a220ULL)(c); }
 void f_805b6af0(Ctx *c) { a64_lookup(0x805b6af0ULL)(c); }
 void f_80a8ef20(Ctx *c) { a64_lookup(0x80a8ef20ULL)(c); }
 void f_80a8f690(Ctx *c) { a64_lookup(0x80a8f690ULL)(c); }
@@ -146,12 +174,14 @@ void f_80a8f730(Ctx *c) { a64_lookup(0x80a8f730ULL)(c); }
 void f_80a95ef0(Ctx *c) { a64_lookup(0x80a95ef0ULL)(c); }
 void f_81231c00(Ctx *c) { a64_lookup(0x81231c00ULL)(c); }
 void f_833dce60(Ctx *c) { a64_lookup(0x833dce60ULL)(c); }
+void f_833dcf90(Ctx *c) { a64_lookup(0x833dcf90ULL)(c); }
 void f_851048a0(Ctx *c) { a64_lookup(0x851048a0ULL)(c); }
 
 static const HhsRtHook hooks[] = {
     {0x80228350ULL, HHS_RT_CALLEE, (void *)det_80228350, &orig_80228350, "sort_panes"},
     {0x8022a3e0ULL, HHS_RT_CALLEE, (void *)det_8022a3e0, &orig_8022a3e0, "grid_position"},
     {0x8022fd90ULL, HHS_RT_CALLEE, (void *)det_8022fd90, &orig_8022fd90, "sort_read"},
+    {0x8038a220ULL, HHS_RT_CALLEE, (void *)det_8038a220, &orig_8038a220, "pad_update"},
     {0x805b6af0ULL, HHS_RT_CALLEE, (void *)det_805b6af0, &orig_805b6af0, "filter"},
     {0x80a8ef20ULL, HHS_RT_CALLEE, (void *)det_80a8ef20, &orig_80a8ef20, "entry"},
     {0x80a8f690ULL, HHS_RT_CALLEE, (void *)det_80a8f690, &orig_80a8f690, "array1, array2, array3, array4"},
@@ -160,10 +190,12 @@ static const HhsRtHook hooks[] = {
     {0x80a9acd0ULL, HHS_RT_ENTRY, (void *)det_80a9acd0, &orig_80a9acd0, "equip"},
     {0x81231c00ULL, HHS_RT_CALLEE, (void *)det_81231c00, &orig_81231c00, "open_assign, close_assign"},
     {0x8330a730ULL, HHS_RT_ENTRY_REPLACE, (void *)det_8330a730, &orig_8330a730, "sort_node"},
-    {0x833dce60ULL, HHS_RT_CALLEE, (void *)det_833dce60, &orig_833dce60, "tile_setup, tile_close"},
+    {0x8331efa0ULL, HHS_RT_ENTRY_REPLACE, (void *)det_8331efa0, &orig_8331efa0, "open_check"},
+    {0x833dce60ULL, HHS_RT_CALLEE, (void *)det_833dce60, &orig_833dce60, "tile_setup, tile_close, close_state"},
+    {0x833dcf90ULL, HHS_RT_CALLEE, (void *)det_833dcf90, &orig_833dcf90, "close_play"},
     {0x833e9270ULL, HHS_RT_ENTRY_REPLACE, (void *)det_833e9270, &orig_833e9270, "grid_update"},
     {0x83419420ULL, HHS_RT_ENTRY_REPLACE, (void *)det_83419420, &orig_83419420, "sort_method"},
     {0x851048a0ULL, HHS_RT_CALLEE, (void *)det_851048a0, &orig_851048a0, "append_blanks"},
 };
 static const char *const host_symbols[] = {NULL};
-const HhsRtMod hhs_rt_mod = {"Hyrule Armory Sync", "1.3", "Standard", hooks, 15, host_symbols, NULL};
+const HhsRtMod hhs_rt_mod = {"Hyrule Armory Sync", "1.4", "Standard", hooks, 18, host_symbols, NULL};

@@ -87,16 +87,18 @@ Kinds: `call` = the call instruction at `at` (to `target`) is redirected to the 
 
 ### `armory-sync.json` — Hyrule Armory Sync
 
-> Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 15 hooks at 20 sites (tile_setup and tile_close share the State setter 0x33BCE60). Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).
+> Lichii registry mods.armory-sync (Hyrule Armory Sync v1.0): its hooks at the same places, except that 1.3 removed sort_toggle (Y's sort preference write) and added sort_method and sort_node (Y does nothing in the equipment drawer): 18 hooks at 24 sites (1.4 adds the pad_update input hook that hides A in the L drawer, open_check, which opens the drawer for a single listed tile, and close_state and close_play, which keep the cursor tile neutral and skip the choose animation on a close that puts nothing on) (tile_setup and tile_close share the State setter 0x33BCE60). Call sites keep the game's return address in x30, as the Lichii bridges' bl did (the array and assign hooks tell their callers apart by it).
 
 | id | kind | at | target | host function |
 |---|---|---|---|---|
 | equip | entry |  |  | `hhs_sync_equip` |
+| open_check | entry (replace) | 0x32FEFA0 |  | `hhs_sync_open_check` (the game's Quick Select open check: runs the original; in Sync's L drawer with exactly one listed tile it opens through the open setter 0x834960 anyway) |
 | container | call | 0xA6E150 | 0xA6F730 | `hhs_sync_container` |
 | sort_read | call | 0xA6E174 | 0x20FD90 | `hhs_sync_sort_read` |
 | entry | call | 0xA6E1B8 | 0xA6EF20 | `hhs_sync_entry` |
 | filter | call | 0xA6E1E4 | 0x596AF0 | `hhs_sync_filter` |
 | append_blanks | call | 0xA6E254 | 0x3C42470 | `hhs_sync_append_blanks` |
+| pad_update | call | 0x36A1D4 | 0x36A220 | `hhs_sync_input` (the controller update per pad: runs the game's update, then takes A out of the pad's words while Sync's L drawer is open and notes the press edge; passes through otherwise) |
 | array1 | call | 0x33C8C90 | 0xA6F690 | `hhs_sync_array` |
 | array2 | call | 0x33C8F88 | 0xA6F690 | `hhs_sync_array` |
 | array3 | call | 0x33C9EB8 | 0xA6F690 | `hhs_sync_array` |
@@ -106,6 +108,8 @@ Kinds: `call` = the call instruction at `at` (to `target`) is redirected to the 
 | slot_icon | call | 0x33CA28C | 0xA75EF0 | `hhs_sync_slot_icon` |
 | tile_setup | call | 0x33CA504 | 0x33BCE60 | `hhs_sync_tile_setup` |
 | tile_close | call | 0x33C9AD4 | 0x33BCE60 | `hhs_sync_tile_close` |
+| close_state | call | 0x33C9B9C | 0x33BCE60 | `hhs_sync_close_state` (the close function's State call on the cursor tile: keeps it neutral when the release puts nothing on) |
+| close_play | call | 0x33C9BA4 | 0x33BCF90 | `hhs_sync_close_play` (the close function's Assign (choose) animation on the cursor tile: skipped when the release puts nothing on) |
 | grid_update | entry |  |  | `hhs_sync_grid` |
 | grid_position | call | 0x1503408 | 0x20A3E0 | `hhs_sync_grid_position` |
 | sort_panes | call | 0x33F9590 | 0x208350 | `hhs_sync_sort_panes` |

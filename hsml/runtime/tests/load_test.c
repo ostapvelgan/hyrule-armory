@@ -4,7 +4,7 @@
    It dlopens the built mod .so once per check (the runtime's state is static) and drives HsmlInit with a stand-in
    HsmlApi. Usage: load_test <variant> <so> | load_test --shm <so> | load_test --callsite <so>
    -DCALLSITE_MOD builds a stand-in mod .so (with hhs_rt.c) whose only hook is a HHS_RT_CALLSITES one: Linux must refuse it.
-   -DEXPECT_HOOKS=n sets the expected hook count (the runner passes 2 for Armory, 15 for Sync; its red check passes one more).
+   -DEXPECT_HOOKS=n sets the expected hook count (the runner passes 2 for Armory, 18 for Sync; its red check passes one more).
    -DLOAD_MOD_SYNC links the Sync stand-ins instead of the Armory ones. Exit 0 = every check passed. */
 #include "hhs_rt.h"
 #include "../third_party/hsml/hsml.h"
@@ -39,9 +39,10 @@ A64Fn a64_lookup(uint64_t a) { (void)a; return NULL; }
 int hhs_sync_grid(Ctx *c) { (void)c; return 0; }
 int hhs_sync_sort_method(Ctx *c) { (void)c; return 0; }
 int hhs_sync_sort_node(Ctx *c) { (void)c; return 0; }
+int hhs_sync_open_check(Ctx *c) { (void)c; return 0; }
 #define STUB(n) void n(Ctx *c) { (void)c; }
-STUB(hhs_sync_append_blanks) STUB(hhs_sync_array) STUB(hhs_sync_assign) STUB(hhs_sync_container) STUB(hhs_sync_entry)
-STUB(hhs_sync_equip) STUB(hhs_sync_filter) STUB(hhs_sync_grid_position) STUB(hhs_sync_slot_icon) STUB(hhs_sync_tile_setup) STUB(hhs_sync_tile_close) STUB(hhs_sync_sort_panes)
+STUB(hhs_sync_append_blanks) STUB(hhs_sync_array) STUB(hhs_sync_input) STUB(hhs_sync_assign) STUB(hhs_sync_container) STUB(hhs_sync_entry)
+STUB(hhs_sync_equip) STUB(hhs_sync_filter) STUB(hhs_sync_grid_position) STUB(hhs_sync_slot_icon) STUB(hhs_sync_tile_setup) STUB(hhs_sync_tile_close) STUB(hhs_sync_close_play) STUB(hhs_sync_close_state) STUB(hhs_sync_sort_panes)
 STUB(hhs_sync_sort_read)
 #else
 void hhs_armory_init(Ctx *c) { (void)c; }

@@ -1,5 +1,26 @@
 /* (hhs) Hyrule HUD Suite on Longshot: Hyrule Armory v1.1, the Sword and Shield frames beside the Item button.
 
+   Top-right look (big icons): per item sizes and offsets, the swords turned 25 degrees clockwise (hhs_armory_logic.h), the
+   order Shield, Sword, Item (a Shield alone sits next to the Item), the quick-select marker on a third, picture-less clone
+   (the "L prompt" copy) that follows the Sword frame, and a short hop after a change. Still the same two hooks and the same
+   game functions as below; what is new is only struct fields the game's own code reads, each proven here:
+   - child layout list: layout+0x128 head, +0x130 first, +8 next. Proof: the game's attach (main+0x215DC0, ATTACH_CHILD)
+     inserts into this list and the baseline's membership walk already used it on rt.
+   - a child layout's key +0x13e (the pane index it hangs from), parent pane +0x108, pane count +0x13c, pane array +0x100:
+     read from the game's attach and layout code (same attach); the Item button's layout is the child of rt whose key is 18,
+     whose parent pane is rt's pane 18, with 23 panes (BUTTON_PANES).
+   - the attach keeps child layouts sorted by the index of the pane each hangs from, and a child layout draws right after its
+     parent pane. The old clones hung from the scaler (pane 11), so they drew under the Item. The Sword and L prompt clones now
+     hang from pane 16 of the Item layout (ITEM_PANE), so they draw over the Item tile and its R prompt but under pane 19, the
+     R item's picture (the Megaton Hammer too). Proof: the spike's child-order log (played, 2026-12-17) and that attach code.
+   - the Item layout's frame in the scaler's: pane 18's translate (+0x6c, +0x70) and scale (+0x60, +0x64) in rt, then the
+     layout root's own, then pane 1 (ITEM_ANCESTOR, the one pane between root and pane 16 the game moves, for the Megaton
+     Hammer), then pane 16's: place = origin + scale * local. Proof: the game's transform builder (main+0x152C040) composes
+     parent to child this way; played with the Hammer, the clones stayed put.
+   - a pane's Z rotation at +0x68 (radians, counterclockwise positive), read by the same transform builder; stored before a
+     scale change so the setter (SET_SCALE) marks the pane changed. Proof: played, the swords showed turned.
+   No new function address and no new hook. Per-frame code logs nothing; each change of equipment logs the lines it always did.
+
    v1.1: a frame shows the equipped sword or shield only when Link owns it (the pouch's count, as the game's own lists
    ask it). Nothing here ever wrote the save; a save Hyrule Armory Sync v1.0 gave unowned gear keeps it equipped.
 
@@ -20,6 +41,7 @@
    The init and the update can run on different threads: one lock makes them exclusive (the init waits briefly, the update
    skips a frame), as on Lichii. HOS_HHS_ARMORY=0 turns it off (both hooks then only make the native calls). */
 #include "hhs.h"
+#include "hhs_armory_logic.h"
 #include <stdio.h>
 #include <string.h>
 #if __has_include("hhs_armory_config.h")
@@ -33,7 +55,7 @@ void f_80505420(Ctx *c);   /* main+0x4E5420, the UI resource update the hook at 
 void f_80a57320(Ctx *c);   /* main+0xA37320, the call at main+0x33F6638 in PlayerStatus init */
 
 enum {
-    MANAGER_CELL = 0x4C7E098, FIND_SCREEN = 0x837240, OPEN_GATE = 0xA687F0, EVENT_CELL = 0x4C7E090, EVENT_BUSY = 0xBCC100,
+    MANAGER_CELL = 0x4C7E098, FIND_SCREEN = 0x837240, OPEN_GATE = 0xA687F0, EVENT_CELL = 0x4C7E090, EVENT_BUSY = 0xBCC100, CONTROLLER_CELL = 0x4C7EF30, HOLD_MASK = 0x114, L_BIT = 13,
     GAME_DATA = 0x4C7E180, FIND_STRUCT = 0x9B3EB0, READ_MEMBER = 0xA7A860,
     POUCH_CELL = 0x4C7E0D0, OWNED_COUNT = 0x5963E0,   /* (v1.1) [[cell]] the pouch; (pouch, &name, 1, 0) -> owned count */
     PLAYER_STATUS_VTABLE = 0x4BEB710, LOAD_LAYOUT_VSLOT = 0x2C8, LOAD_LAYOUT = 0x439830,
@@ -45,7 +67,7 @@ enum {
     REQUEST_TEXTURE = 0xA73920, RESOLVE_TEXTURE_PATH = 0xA74090, HASH_TEXTURE_PATH = 0x1739E0, PICTURE_ACCESSOR = 0x43B700,
     FRAME_HEAP_VT = 0x4BF7400, EXP_HEAP_VT = 0x4BF72C8, MIN_HEAP_ROOM = 0x100000,
     PANE_STRIDE = 0xB0, SCALER_INDEX = 11, ITEM_INDEX = 18, BUTTON_PANES = 23, ICON_PART_PANE = 19, GLYPH_PANE = 15,
-    MARKER_PANE = 20, UNSEEN_LIMIT = 600, INIT_SPIN = 0x20000,
+    MARKER_PANE = 20, ITEM_PANE = 16, ITEM_ANCESTOR = 1, HOP_PANE = 17, UNSEEN_LIMIT = 600, INIT_SPIN = 0x20000,
 };
 #define PLAYER_STATUS_HASH 0x5C7F1C3CULL
 #define PARENT_HASH 0x60890B0ULL
@@ -78,14 +100,20 @@ static const char *const shield_actors[] = {"Weapon_Shield_Deku", "Weapon_Shield
    (0 none / hidden, 1 pending, 2 bound or shown, 3 failed) */
 typedef struct { uint64_t rep; uint32_t hash, phase; } Req;
 typedef struct {
-    int shield;
+    int shield;   /* 0 sword, 1 shield, 2 the L prompt copy (no icon: it carries the quick-select marker) */
     const char *prefix;
+    int in_item, hop_pending, ever;   /* hangs inside the Item layout; a hop waits for the icon; an item was seen before */
+    int64_t hop_due, hop_t0;
+    ArmoryHold hold;   /* the L hold's edges: no bounce for gear put back as it was at the open */
     uint64_t child, pane, replacer;   /* the clone's layout runtime, its root pane, the icon's replacer */
     uint32_t actor, hash, phase, polls;
     Req glyph;
 } Block;
 
-static Block sword = {.shield = 0, .prefix = "[armory] sword: "}, shield = {.shield = 1, .prefix = "[armory] shield: "};
+static Block sword = {.shield = 0, .prefix = "[armory] sword: "}, shield = {.shield = 1, .prefix = "[armory] shield: "},
+             lprompt = {.shield = 2, .prefix = "[armory] L prompt: "};
+static uint64_t item_host;     /* the Item button's layout (the child of rt hanging from pane 18), found at init */
+static uint64_t marker_root;   /* the root pane the marker rides on: the L prompt clone, else the Sword frame */
 static Req marker;                 /* the shared page's marker state */
 static uint64_t st_screen, st_layout;
 static uint32_t hud_seen;          /* bit 31: seen as the live PlayerStatus; else frames not (yet) */
@@ -121,7 +149,7 @@ static int armory_on(void) {
             g.glyph_shield = hhs_guest_copy("Mod_ArmoryShield");
             for (int i = 0; i < 5; i++) g.sword_actor[i] = hhs_guest_copy(sword_actors[i]);
             for (int i = 0; i < 3; i++) g.shield_actor[i] = hhs_guest_copy(shield_actors[i]);
-            hos_log("[armory] v1.3 ready (Longshot port, %s edition; owned gear only; HOS_HHS_ARMORY)", HHS_ARMORY_EDITION);
+            hos_log("[armory] v1.4 ready (Longshot port, %s edition; owned gear only; HOS_HHS_ARMORY)", HHS_ARMORY_EDITION);
         } else {
             hos_log("[armory] off (HOS_HHS_ARMORY=0)");
         }
@@ -142,13 +170,17 @@ static uint64_t heap_allocate(Ctx *c, uint64_t heap, uint64_t size) {
 static void forget_screen(void) {
     const uint64_t was = st_screen;
     st_screen = st_layout = 0;
-    Block *const blocks[2] = {&sword, &shield};
-    for (int i = 0; i < 2; i++) {
+    Block *const blocks[3] = {&sword, &shield, &lprompt};
+    for (int i = 0; i < 3; i++) {
         Block *b = blocks[i];
         b->child = b->pane = b->replacer = 0;
         b->actor = b->hash = b->phase = b->polls = 0;
+        b->in_item = b->hop_pending = b->ever = 0;
+        b->hop_due = b->hop_t0 = 0;
+        b->hold = (ArmoryHold){0, 0, 0};
         b->glyph.rep = 0, b->glyph.hash = b->glyph.phase = 0;
     }
+    item_host = marker_root = 0;
     marker.rep = 0, marker.hash = marker.phase = 0;
     if (was) say(SHARED, "cleanup: discarded cached HUD references");
 }
@@ -307,6 +339,37 @@ static uint64_t init_replacer(Ctx *c, uint64_t s, uint64_t rep, uint64_t owner, 
     return hhs_call8(c, INIT_REPLACER, rep, owner, s + 0x18, heap, 0, 0, 0x40, 2);
 }
 
+/* <node> in <layout>'s child list */
+static int in_list(uint64_t layout, uint64_t node) {
+    const uint64_t head = layout + 0x128;
+    uint64_t n = hhs_u64(layout + 0x130);
+    for (int k = 64; k > 0 && n && n != head; k--, n = hhs_u64(n + 8))
+        if (n == node) return 1;
+    return 0;
+}
+/* the Item button's layout: the first child of rt hanging from pane 18 with the button's 23 panes (0: not found) */
+static uint64_t find_item_host(uint64_t rt) {
+    const uint64_t head = rt + 0x128, item = pane_at(hhs_u64(rt + 0x100), ITEM_INDEX);
+    uint64_t n = hhs_u64(rt + 0x130);
+    for (int k = 64; k > 0 && n && n != head; k--, n = hhs_u64(n + 8))
+        if (hhs_u16(n + 0x13e) == ITEM_INDEX && hhs_u64(n + 0x108) == item && hhs_u16(n + 0x13c) == BUTTON_PANES && hhs_u64(n + 0x100))
+            return n;
+    return 0;
+}
+static ArmoryXf pane_xf(uint64_t p) {
+    ArmoryXf x = {hhs_bits_f32(hhs_u32(p + 0x6c)), hhs_bits_f32(hhs_u32(p + 0x70)), hhs_bits_f32(hhs_u32(p + 0x60)),
+                  hhs_bits_f32(hhs_u32(p + 0x64))};
+    return x;
+}
+/* the Item layout's pane ITEM_PANE frame in the scaler's (0 when not valid) */
+static int item_frame(uint64_t rt, ArmoryFrame *f) {
+    if (!item_host) return 0;
+    const uint64_t r = hhs_u64(item_host + 0x100);
+    const ArmoryXf item = pane_xf(pane_at(hhs_u64(rt + 0x100), ITEM_INDEX)), root = pane_xf(r), anc = pane_xf(pane_at(r, ITEM_ANCESTOR)),
+                   host = pane_xf(pane_at(r, ITEM_PANE));
+    return armory_item_frame(&item, &root, &anc, &host, f);
+}
+
 /* One clone of the Item button template: b's frame, its icon, prompt picture and (Sword) the marker. */
 static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t screen, uint64_t rt) {
     const char *why = "skipped: HUD heap unavailable or too small";
@@ -320,7 +383,7 @@ static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t sc
     const uint64_t rep = heap_allocate(c, heap, 0x58);
     if (!rep) goto done;
     why = "skipped: cloned button did not validate";
-    hhs_call5(c, CLONE_PART, obj, tmpl, b->shield ? g.shield_btn : g.sword_btn, 0, 0);
+    hhs_call5(c, CLONE_PART, obj, tmpl, b->shield == 1 ? g.shield_btn : g.sword_btn, 0, 0);
     if (!(hhs_call(c, IS_BUILT, obj + 0x40, 0) & 1)) goto done;
     const uint64_t crt = hhs_u64(obj + 0x80);
     if (!crt) goto done;
@@ -331,8 +394,17 @@ static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t sc
     /* Item-slot look: HUD frame, label and icon; no shortcut-menu frame, count, minigame or amiibo marks */
     for (size_t i = 0; i < sizeof pane_states / sizeof pane_states[0]; i++)
         set_visible(c, pane_at(croot, pane_states[i][0]), pane_states[i][1]);
-    set_scale(c, croot, FRAME_SCALE, FRAME_SCALE);
-    set_translate(c, croot, EQUIP_X, ICON_Y);
+    ArmoryFrame fr;
+    b->in_item = b->shield != 1 && item_frame(rt, &fr);
+    if (b->in_item) {   /* the same place and size, in the Item layout's frame */
+        float tx, ty, sx, sy;
+        armory_in_frame(&fr, EQUIP_X, ICON_Y, FRAME_SCALE, &tx, &ty, &sx, &sy);
+        set_scale(c, croot, sx, sy);
+        set_translate(c, croot, tx, ty);
+    } else {
+        set_scale(c, croot, FRAME_SCALE, FRAME_SCALE);
+        set_translate(c, croot, EQUIP_X, ICON_Y);
+    }
     /* the equipment icon at its Equipment-menu size and offset relative to the frame */
     set_scale(c, pane_at(croot, ICON_PART_PANE), ICON_SCALE, ICON_SCALE);
     set_translate(c, pane_at(croot, ICON_PART_PANE), ICON_OFF_X, ICON_OFF_Y);
@@ -349,11 +421,17 @@ static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t sc
     set_alpha(c, picture, 1.0f);
     init_replacer(c, s, rep, part, g.picture, heap);
     if (!replacer_ok(rep, picture, screen, 1)) goto done;
-    hhs_call5(c, ATTACH_CHILD, rt, crt, pane_at(hhs_u64(rt + 0x100), SCALER_INDEX), 0, 0);
+    if (b->in_item) hhs_call5(c, ATTACH_CHILD, item_host, crt, pane_at(hhs_u64(item_host + 0x100), ITEM_PANE), 0, 0);
+    else hhs_call5(c, ATTACH_CHILD, rt, crt, pane_at(hhs_u64(rt + 0x100), SCALER_INDEX), 0, 0);
 
-    /* the prompt picture, under the frame where the Item's own label sits (T_Assign_00 at 0, -192) */
-    const uint64_t glyph = heap_allocate(c, heap, 0x58);
-    if (!glyph) {
+    if (b->shield == 2) {   /* the L prompt copy shows no frame and no icon */
+        set_visible(c, pane_at(croot, 9), 0);
+        set_visible(c, pane_at(croot, ICON_PART_PANE), 0);
+    }
+    /* the prompt picture, under the frame where the Item's own label sits (T_Assign_00 at 0, -192); none on the L prompt copy */
+    const uint64_t glyph = b->shield == 2 ? 0 : heap_allocate(c, heap, 0x58);
+    if (b->shield == 2) {
+    } else if (!glyph) {
         say(b->prefix, "prompt picture skipped");
     } else {
         const uint64_t gp = pane_at(croot, GLYPH_PANE);
@@ -364,10 +442,10 @@ static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t sc
             say(b->prefix, "prompt picture skipped");
         } else {
             b->glyph.rep = glyph;
-            request_icon(c, s, glyph, b->shield ? g.glyph_shield : g.glyph_sword, &b->glyph.hash, &b->glyph.phase, b->prefix);
+            request_icon(c, s, glyph, b->shield == 1 ? g.glyph_shield : g.glyph_sword, &b->glyph.hash, &b->glyph.phase, b->prefix);
         }
     }
-    if (!b->shield) {   /* one marker, on the Sword button */
+    if (b->shield == 2 || (!b->shield && !marker.rep)) {   /* one marker: on the L prompt copy, else on the Sword button */
         const uint64_t m = heap_allocate(c, heap, 0x58);
         const uint64_t mp = pane_at(croot, MARKER_PANE);
         if (!m) {
@@ -381,6 +459,7 @@ static void build_frame(Ctx *c, uint64_t s, Block *b, uint64_t tmpl, uint64_t sc
                 say(b->prefix, "quick-select marker skipped");
             } else {
                 marker.rep = m;   /* the shared page's marker state */
+                marker_root = croot;
                 request_icon(c, s, m, g.marker_tex, &marker.hash, &marker.phase, SHARED);
             }
         }
@@ -413,14 +492,37 @@ void hhs_armory_init(Ctx *c) {
             say(SHARED, "PlayerStatus initialized");
             const uint64_t tmpl = find_template(c, s, screen, root, rt);
             if (tmpl) {
-                build_frame(c, s, &sword, tmpl, screen, rt);
+                item_host = find_item_host(rt);
+                if (!item_host) say(SHARED, "Item layout not found: the frames keep the old place");
+                build_frame(c, s, &lprompt, tmpl, screen, rt);   /* first, so drawn first (under the frames) */
                 build_frame(c, s, &shield, tmpl, screen, rt);
+                build_frame(c, s, &sword, tmpl, screen, rt);   /* the Sword after the Shield, so it draws over it */
             }
         }
     }
     hhs_scratch_end(c, sp0);
     ReleaseSRWLockExclusive(&lock);
     c->x[0] = r;
+}
+
+/* L is held on any present controller (the same cell and hold words Armory Sync reads for its drawer): the drawer covers the slots */
+static int l_held(void) {
+    uint32_t masks = 0;
+    const uint64_t cell = hhs_u64(HHS_M(CONTROLLER_CELL));
+    const uint64_t ctl = (cell && !(cell & 7) && cell >= 0x10000) ? hhs_u64(cell) : 0;
+    if (ctl && !(ctl & 7) && ctl >= 0x10000) {
+        static const uint32_t at[3] = {0xb0, 0xd0, 0xd8};
+        for (int i = 0; i < 3; i++) {
+            const uint64_t p = hhs_u64(ctl + at[i]);
+            if (p && !(p & 7) && p >= 0x10000) masks |= hhs_u32(p + HOLD_MASK);
+        }
+    }
+    return (int)(masks >> L_BIT & 1);
+}
+/* a pending hop starts once L is up (see armory_hop_ready) */
+static void hop_step(Block *b) {
+    const int64_t now = hos_now_ns();
+    if (b->hop_pending && armory_hop_ready(l_held(), now, &b->hop_due)) b->hop_pending = 0, b->hop_t0 = armory_hop_start(now, b->hop_due);
 }
 
 /* the gameplay HUD is really shown: HUD of Time's hud_gate, in the same order (no event flag, no event running, PlayerStatus
@@ -482,22 +584,21 @@ static uint32_t sample_equipment(Ctx *c, uint64_t s, const Block *b, const char 
     return 0;
 }
 
+/* the game still holds b's clone: it is in its parent layout's child list (never built counts as held) */
+static int held(Block *b, uint64_t rt) {
+    if (!b->child) return 1;
+    return b->in_item ? item_host && in_list(rt, item_host) && in_list(item_host, b->child) : in_list(rt, b->child);
+}
+
 /* One frame of one icon, after the shared screen and layout checks. Returns 0 hidden or nothing equipped, 1 equipped
    (pending or shown), 2 lost. */
 static int update_icon(Ctx *c, uint64_t s, Block *b, int gate, uint64_t screen, uint64_t rt) {
     const uint64_t crt = b->child, croot = b->pane;
     int result = 0;
     if (!crt) return 0;   /* this icon was never built */
+    if (armory_hold_step(&b->hold, l_held(), b->actor, b->hop_pending)) b->hop_pending = 0;   /* before any change of this frame is read */
     /* live list membership before any cached child data is used */
-    const uint64_t head = rt + 0x128;
-    uint64_t node = hhs_u64(rt + 0x130);
-    int found = 0;
-    for (int n = 64; n > 0; n--) {
-        if (node == crt) { found = 1; break; }
-        if (node == head || !node) break;
-        node = hhs_u64(node + 8);
-    }
-    if (!found) return 2;
+    if (!held(b, rt)) return 2;
     const uint64_t resource = hhs_u64(screen + 0x280);
     if (hhs_u64(b->replacer + 0x28) != resource) return 2;
     if (b->glyph.phase == 1) {
@@ -514,6 +615,7 @@ static int update_icon(Ctx *c, uint64_t s, Block *b, int gate, uint64_t screen, 
     const char *name;
     const uint32_t id = sample_equipment(c, s, b, &name);
     if (!name) {
+        b->ever = 1;   /* a sword or shield appearing later hops */
         if (!b->actor) goto hide;
         b->actor = 0, b->phase = b->polls = 0;
         say(b->prefix, "nothing supported equipped");
@@ -525,12 +627,26 @@ static int update_icon(Ctx *c, uint64_t s, Block *b, int gate, uint64_t screen, 
         const uint32_t old = b->actor;
         b->actor = id, b->phase = b->polls = 0;
         if (old) say(b->prefix, "equipment changed");
+        if (armory_hop_arm(b->ever, hos_now_ns(), &b->hop_due)) b->hop_pending = 1;
+        b->ever = 1;
         say(b->prefix, name);
+        {   /* this item's size, offset and turn */
+            ArmoryStyle st;
+            armory_style(b->shield, id, &st);
+            const uint64_t ip = pane_at(croot, ICON_PART_PANE);
+            const float e = (float)st.percent / 100.0f;
+            if (hhs_u32(ip + 0x68) != hhs_f32_bits(st.rot)) {   /* stored first so the setter marks the pane changed */
+                hhs_store32(ip + 0x68, hhs_f32_bits(st.rot));
+                set_scale(c, ip, ICON_SCALE * e + 1.0f, ICON_SCALE * e);
+            }
+            set_scale(c, ip, ICON_SCALE * e, ICON_SCALE * e);
+            set_translate(c, ip, ICON_OFF_X + (float)st.dx, ICON_OFF_Y - (float)st.dy);
+        }
         request_icon(c, s, b->replacer, (b->shield ? g.shield_actor : g.sword_actor)[id - 1], &b->hash, &b->phase, b->prefix);
         return result;
     }
     switch (b->phase) {
-    case 2: goto show;
+    case 2: hop_step(b); goto show;
     case 3: return 0;   /* failed: the Item keeps its place */
     case 1: break;
     default: return result;
@@ -538,6 +654,7 @@ static int update_icon(Ctx *c, uint64_t s, Block *b, int gate, uint64_t screen, 
     if (check_binding(c, b->replacer, b->hash)) {
         b->phase = 2;
         say(b->prefix, "requested texture bound to picture");
+        hop_step(b);
         goto show;
     }
     if (hhs_u32(b->replacer + 0x48) != 4 && ++b->polls < 300) return result;   /* (4: the native failed state) */
@@ -561,26 +678,56 @@ static void place_frame(Ctx *c, uint64_t p, float x) {
     set_translate(c, p, x, hhs_bits_f32(hhs_u32(p + 0x70)));
 }
 static void place_equipment(Ctx *c, uint64_t rt) {
-    const float x = hhs_bits_f32(hhs_u32(pane_at(hhs_u64(rt + 0x100), ITEM_INDEX) + 0x6c)) - ITEM_PITCH;
-    const float sx = shield.pane && visible(shield.pane) ? x - ITEM_PITCH : x;
-    place_frame(c, sword.pane, sx);
-    place_frame(c, shield.pane, x);
+    float sword_x, shield_x;
+    armory_slots(hhs_bits_f32(hhs_u32(pane_at(hhs_u64(rt + 0x100), ITEM_INDEX) + 0x6c)), ITEM_PITCH,
+                 sword.pane && visible(sword.pane), &sword_x, &shield_x);
+    ArmoryFrame fr;
+    if (!sword.in_item) {
+        place_frame(c, sword.pane, sword_x);
+    } else if (sword.pane && item_frame(rt, &fr)) {   /* in the Item layout's frame, which the game moves (the Megaton Hammer) */
+        const uint64_t p = sword.pane;
+        float tx, ty, sx, sy;
+        armory_in_frame(&fr, sword_x, ICON_Y, FRAME_SCALE, &tx, &ty, &sx, &sy);
+        if (sx != hhs_bits_f32(hhs_u32(p + 0x60)) || sy != hhs_bits_f32(hhs_u32(p + 0x64))) set_scale(c, p, sx, sy);
+        if (tx != hhs_bits_f32(hhs_u32(p + 0x6c)) || ty != hhs_bits_f32(hhs_u32(p + 0x70))) set_translate(c, p, tx, ty);
+    }
+    place_frame(c, shield.pane, shield_x);
 }
 
-/* the quick-select marker: shown once its texture is bound (it then rides on the Sword button root), centred over the
-   Sword-Shield gap while the Shield frame shows, else over the Sword */
+/* the L prompt copy's root follows the Sword frame's visibility, place and size */
+static void follow_sword(Ctx *c, uint64_t p) {
+    const int on = visible(sword.pane);
+    if (visible(p) != on) set_visible(c, p, on);
+    const float sx = hhs_bits_f32(hhs_u32(sword.pane + 0x6c)), sy = hhs_bits_f32(hhs_u32(sword.pane + 0x70));
+    if (sx != hhs_bits_f32(hhs_u32(p + 0x6c)) || sy != hhs_bits_f32(hhs_u32(p + 0x70))) set_translate(c, p, sx, sy);
+    const float kx = hhs_bits_f32(hhs_u32(sword.pane + 0x60)), ky = hhs_bits_f32(hhs_u32(sword.pane + 0x64));
+    if (kx != hhs_bits_f32(hhs_u32(p + 0x60)) || ky != hhs_bits_f32(hhs_u32(p + 0x64))) set_scale(c, p, kx, ky);
+}
+
+/* the quick-select marker: shown once its texture is bound (it rides on the L prompt copy, which follows the Sword frame),
+   centred over the Sword-Shield gap (left of the Sword) while the Shield frame shows, else over the Sword */
 static void update_marker(Ctx *c, uint64_t screen) {
-    if (!marker.rep || !sword.pane) return;
+    if (!marker.rep || !sword.pane || !marker_root) return;
     if (hhs_u64(marker.rep + 0x28) != hhs_u64(screen + 0x280)) return;
-    const uint64_t mp = pane_at(sword.pane, MARKER_PANE);
+    if (marker_root != sword.pane) follow_sword(c, marker_root);
+    const uint64_t mp = pane_at(marker_root, MARKER_PANE);
     if (marker.phase == 1 && check_binding(c, marker.rep, marker.hash)) {
         marker.phase = 2;
         set_visible(c, mp, 1);
         say(SHARED, "quick-select marker bound and shown");
     }
-    const float x = shield.pane && visible(shield.pane) ? MARKER_X : 0.0f;
+    const float x = armory_marker_x(shield.pane && visible(shield.pane), MARKER_X);
     if (x == hhs_bits_f32(hhs_u32(mp + 0x6c))) return;
     set_translate(c, mp, x, MARKER_Y);
+}
+
+/* the hop after a change: the Item layout's pane 17 offset of the frame, along the curve, once the icon is bound */
+static void run_hop(Ctx *c, Block *b) {
+    if (!b->pane || !b->hop_t0) return;
+    const uint64_t hp = pane_at(b->pane, HOP_PANE);
+    float y = 0.0f;
+    if (!armory_hop_y((double)(hos_now_ns() - b->hop_t0) / 1e6, &y)) b->hop_t0 = 0;
+    if (y != hhs_bits_f32(hhs_u32(hp + 0x70))) set_translate(c, hp, hhs_bits_f32(hhs_u32(hp + 0x6c)), y);
 }
 
 /* about once a second (HOS_HHS_LAYOUT_LOG=0: off): the Item button and the two frames, local and drawn, for the parity check */
@@ -603,8 +750,8 @@ static void layout_line(uint64_t rt, int gate) {
                       (double)hhs_bits_f32(hhs_u32(p + 0x60)), (double)hhs_bits_f32(hhs_u32(p + 0x4c)),
                       (double)hhs_bits_f32(hhs_u32(p + 0x50)), (double)hhs_bits_f32(hhs_u32(p + 0x28)));
     }
-    if (sword.pane) {
-        const uint64_t mp = pane_at(sword.pane, MARKER_PANE);
+    if (sword.pane && marker_root) {
+        const uint64_t mp = pane_at(marker_root, MARKER_PANE);
         snprintf(line + n, sizeof line - n, " marker=%s phase=%u L(%.1f,%.1f) glyphs=%u/%u", visible(mp) ? "on" : "off", marker.phase,
                  (double)hhs_bits_f32(hhs_u32(mp + 0x6c)), (double)hhs_bits_f32(hhs_u32(mp + 0x70)), sword.glyph.phase, shield.glyph.phase);
     }
@@ -637,11 +784,14 @@ void hhs_armory_ui(Ctx *c) {
     hud_seen = 0x80000000u;   /* live: from now on a mismatch means it is gone */
     /* shown only while the game shows its HUD and the Item slot */
     const int gate = hud_visible(c, screen) & (int)hhs_u32(pane_at(hhs_u64(rt + 0x100), ITEM_INDEX) + 0xa8) & 1;
-    if (update_icon(c, s, &sword, gate, screen, rt) == 2 || update_icon(c, s, &shield, gate, screen, rt) == 2) {
+    if (update_icon(c, s, &sword, gate, screen, rt) == 2 || update_icon(c, s, &shield, gate, screen, rt) == 2 ||
+        !held(&lprompt, rt)) {   /* the L prompt copy is written below: check the game still holds it */
         forget_screen();
         goto done;
     }
     place_equipment(c, rt);
+    run_hop(c, &sword);
+    run_hop(c, &shield);
     update_marker(c, screen);
     layout_line(rt, gate);
 done:
